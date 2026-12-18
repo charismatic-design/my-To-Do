@@ -64,3 +64,4 @@ AI assistance was used in this assignment as a structured pair-programming aid t
 - Align the project's folder structure, Riverpod `Notifier` pattern, and `GoRouter` setup with the instructor's `Yonas-T/bits-ride-demo` reference repository.
 - Scaffold boilerplate UI components and dark-mode theme tokens while keeping all business logic simple, readable, and free of overengineering.
 - Verify code quality with `flutter analyze` and `flutter test` after each feature upgrade.
+- Generate the minimalist app logo/icon (`assets/icon/app_icon.png`) with Gemini without text to match the dark theme.
