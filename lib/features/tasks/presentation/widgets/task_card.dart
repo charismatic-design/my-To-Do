@@ -17,6 +17,24 @@ class TaskCard extends StatelessWidget {
   final VoidCallback onToggle;
   final VoidCallback onDelete;
 
+  String _formatDate(DateTime date) {
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+    return '${months[date.month - 1]} ${date.day}, ${date.year}';
+  }
+
   @override
   Widget build(BuildContext context) {
     final isCompleted = task.isCompleted;
@@ -86,10 +104,10 @@ class TaskCard extends StatelessWidget {
                           decorationColor: AppColors.textSecondary,
                         ),
                       ),
-                      if (task.description.isNotEmpty) ...[
+                      if (task.note.isNotEmpty) ...[
                         const SizedBox(height: 4),
                         Text(
-                          task.description,
+                          task.note,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -99,6 +117,34 @@ class TaskCard extends StatelessWidget {
                             fontSize: 13.5,
                             height: 1.4,
                           ),
+                        ),
+                      ],
+                      if (task.dueDate != null) ...[
+                        const SizedBox(height: 8),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.calendar_today_rounded,
+                              size: 13,
+                              color: isCompleted
+                                  ? AppColors.textSecondary
+                                      .withValues(alpha: 0.6)
+                                  : AppColors.accent,
+                            ),
+                            const SizedBox(width: 5),
+                            Text(
+                              _formatDate(task.dueDate!),
+                              style: TextStyle(
+                                color: isCompleted
+                                    ? AppColors.textSecondary
+                                        .withValues(alpha: 0.6)
+                                    : AppColors.textSecondary,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ],

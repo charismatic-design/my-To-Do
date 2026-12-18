@@ -4,29 +4,32 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/theme.dart';
 import 'tasks_providers.dart';
-import 'widgets/add_task_sheet.dart';
 import 'widgets/task_card.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
-  void _showAddTaskSheet(BuildContext context, WidgetRef ref) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: AppColors.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (_) => AddTaskSheet(
-        onSave: (title, description) {
-          ref.read(tasksProvider.notifier).addTask(
-                title: title,
-                description: description,
-              );
-        },
-      ),
-    );
+  void _deleteWithUndo(BuildContext context, WidgetRef ref, String id) {
+    final notifier = ref.read(tasksProvider.notifier);
+    final deleted = notifier.deleteTask(id);
+    if (deleted == null) return;
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('Deleted "${deleted.task.title}"'),
+          backgroundColor: AppColors.surface,
+          behavior: SnackBarBehavior.floating,
+          action: SnackBarAction(
+            label: 'Undo',
+            textColor: AppColors.accent,
+            onPressed: () {
+              notifier.restoreTask(deleted.task, deleted.index);
+            },
+          ),
+        ),
+      );
   }
 
   @override
@@ -40,20 +43,20 @@ class HomeScreen extends ConsumerWidget {
       body: AnimatedSwitcher(
         duration: const Duration(milliseconds: 200),
         child: tasks.isEmpty
-            ? const Center(
-                key: ValueKey('empty'),
+            ? Center(
+                key: const ValueKey('empty'),
                 child: Padding(
-                  padding: EdgeInsets.all(AppSpacing.l),
+                  padding: const EdgeInsets.all(AppSpacing.l),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
+                      const Icon(
                         Icons.check_circle_outline_rounded,
                         size: 48,
                         color: AppColors.textSecondary,
                       ),
-                      SizedBox(height: AppSpacing.m),
-                      Text(
+                      const SizedBox(height: AppSpacing.m),
+                      const Text(
                         'No tasks yet',
                         style: TextStyle(
                           color: AppColors.textPrimary,
@@ -61,12 +64,29 @@ class HomeScreen extends ConsumerWidget {
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      SizedBox(height: AppSpacing.s),
-                      Text(
-                        'Tap + to add your first task.',
+                      const SizedBox(height: AppSpacing.s),
+                      const Text(
+                        'Create your first task to get started.',
                         style: TextStyle(
                           color: AppColors.textSecondary,
                           fontSize: 14,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.l),
+                      FilledButton.icon(
+                        onPressed: () => context.push('/todo/new'),
+                        icon: const Icon(Icons.add_rounded, size: 18),
+                        label: const Text('Add Task'),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppColors.accent,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 12,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                         ),
                       ),
                     ],
@@ -87,18 +107,17 @@ class HomeScreen extends ConsumerWidget {
                   final task = tasks[index];
                   return TaskCard(
                     task: task,
-                    onTap: () => context.push('/task/${task.id}'),
+                    onTap: () => context.push('/todo/${task.id}'),
                     onToggle: () => ref
                         .read(tasksProvider.notifier)
                         .toggleTaskCompletion(task.id),
-                    onDelete: () =>
-                        ref.read(tasksProvider.notifier).deleteTask(task.id),
+                    onDelete: () => _deleteWithUndo(context, ref, task.id),
                   );
                 },
               ),
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => _showAddTaskSheet(context, ref),
+        onPressed: () => context.push('/todo/new'),
         tooltip: 'Add Task',
         child: const Icon(Icons.add_rounded),
       ),
