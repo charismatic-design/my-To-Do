@@ -18,7 +18,11 @@ class HomeScreen extends ConsumerWidget {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text('Deleted "${deleted.task.title}"'),
+          content: Text(
+            "You have deleted '${deleted.task.title}'",
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
           backgroundColor: AppColors.surface,
           behavior: SnackBarBehavior.floating,
           action: SnackBarAction(
